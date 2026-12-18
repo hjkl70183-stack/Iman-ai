@@ -1,0 +1,11 @@
+{
+  "name": "iman-ai-backend",
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node Server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  }
+}
