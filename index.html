@@ -1,356 +1,349 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<!DOCTYPE html><html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IMAN AI</title>
-
-<style>
+<title>IMAN AI</title><style>
 *{
- box-sizing:border-box;
- font-family:Tahoma,system-ui,sans-serif
+box-sizing:border-box;
+font-family:Tahoma,system-ui,sans-serif
 }
 body{
- margin:0;
- background:#050814;
- color:#eef6ff;
- height:100dvh;
- display:flex;
- flex-direction:column
+margin:0;
+background:#050814;
+color:#eef6ff;
+height:100vh;
+height:100dvh;
+display:flex;
+flex-direction:column
 }
 header{
- padding:16px;
- background:#0b1124;
- border-bottom:1px solid #1e315c;
- display:flex;
- justify-content:space-between;
- align-items:center
+padding:16px;
+background:#0b1124;
+border-bottom:1px solid #1e315c;
+display:flex;
+justify-content:space-between;
+align-items:center
 }
 .logo{
- font-size:21px;
- font-weight:bold;
- color:#00d4ff
+font-size:21px;
+font-weight:bold;
+color:#00d4ff
 }
 .status{
- font-size:12px;
- color:#86efac
+font-size:12px;
+color:#86efac
 }
 main{
- flex:1;
- width:100%;
- max-width:900px;
- margin:auto;
- padding:12px;
- display:flex;
- flex-direction:column;
- overflow:hidden
+flex:1;
+width:100%;
+max-width:900px;
+margin:auto;
+padding:12px;
+display:flex;
+flex-direction:column;
+overflow:hidden
 }
 .messages{
- flex:1;
- overflow-y:auto;
- display:flex;
- flex-direction:column;
- gap:12px;
- padding:8px
+flex:1;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+gap:12px;
+padding:8px
 }
 .msg{
- max-width:88%;
- padding:13px;
- border-radius:15px;
- line-height:1.9;
- white-space:pre-wrap;
- overflow-wrap:anywhere
+max-width:88%;
+padding:13px;
+border-radius:15px;
+line-height:1.9;
+white-space:pre-wrap;
+overflow-wrap:anywhere
 }
 .user{
- align-self:flex-start;
- background:#163769
+align-self:flex-start;
+background:#163769
 }
 .ai{
- align-self:flex-end;
- background:#1b2238;
- border:1px solid #293b60
+align-self:flex-end;
+background:#1b2238;
+border:1px solid #293b60
 }
 .inputbox{
- background:#0d1630;
- padding:12px;
- border-radius:16px;
- border:1px solid #1e315c
+background:#0d1630;
+padding:12px;
+border-radius:16px;
+border:1px solid #1e315c
 }
 textarea{
- width:100%;
- height:65px;
- resize:none;
- background:#142247;
- border:1px solid #2b3f70;
- border-radius:10px;
- color:white;
- padding:12px;
- font-size:15px;
- outline:none
+width:100%;
+height:65px;
+resize:none;
+background:#142247;
+border:1px solid #2b3f70;
+border-radius:10px;
+color:white;
+padding:12px;
+font-size:15px;
+outline:none
 }
 .buttons{
- display:flex;
- gap:8px;
- margin-top:10px;
- flex-wrap:wrap
+display:flex;
+gap:8px;
+margin-top:10px;
+flex-wrap:wrap
 }
 button{
- padding:12px 16px;
- border:0;
- border-radius:10px;
- background:#00d4ff;
- color:#041022;
- font-weight:bold;
- cursor:pointer
+padding:12px 16px;
+border:0;
+border-radius:10px;
+background:#00d4ff;
+color:#041022;
+font-weight:bold;
+cursor:pointer
 }
 button:disabled{
- opacity:.5
+opacity:.5
 }
 .mic{
- background:#62c957
+background:#62c957
 }
 .stop{
- background:#ef4444;
- color:white
+background:#ef4444;
+color:white
 }
 .welcome{
- text-align:center;
- margin:auto;
- color:#9eb4d8
+text-align:center;
+margin:auto;
+color:#9eb4d8
 }
-</style>
-</head>
+</style></head><body><header>
+<div>
+<div class="logo">IMAN AI</div>
+<div class="status" id="status">● آماده پاسخگویی</div>
+</div>
+<button onclick="clearChat()">گفتگوی جدید</button>
+</header><main>
+<div class="messages" id="messages">
+<div class="welcome">
+<h2>سلام! من ایمان هستم</h2>
+<p>هر سؤالی داری بپرس.</p>
+</div>
+</div><div class="inputbox">
+<textarea id="input" placeholder="پیامت رو اینجا بنویس..."></textarea>
+<div class="buttons">
+<button id="send">ارسال پیام</button>
+<button class="mic" id="mic">🎤 صحبت</button>
+<button class="stop" id="stop" onclick="stopVoice()" hidden>قطع صدا</button>
+</div>
+</div>
+</main><script>
+/* تنظیمات اتصال به سرور */
+const cfg = {
+  model: "gemini-4-hydrogen"
+};
 
-<body>
-
-<header>
- <div>
-  <div class="logo">IMAN AI</div>
-  <div class="status" id="status">● آماده پاسخگویی</div>
- </div>
- <button onclick="clearChat()">گفتگوی جدید</button>
-</header>
-
-<main>
- <div class="messages" id="messages">
-  <div class="welcome">
-   <h2>سلام! من ایمان هستم</h2>
-   <p>هر سؤالی داری بپرس.</p>
-  </div>
- </div>
-
- <div class="inputbox">
-  <textarea id="input"
-   placeholder="پیامت رو اینجا بنویس..."></textarea>
-
-  <div class="buttons">
-   <button id="send">ارسال پیام</button>
-   <button class="mic" id="mic">🎤 صحبت</button>
-   <button class="stop" id="stop"
-    onclick="stopVoice()" hidden>قطع صدا</button>
-  </div>
- </div>
-</main>
-
-<script>
-
-// آدرس واقعی سرور
 const base = "https://iman-ai1.onrender.com";
 
-// مدل Gemini
-const MODEL = "gemini-4-hydrogen";
-
+/* عناصر صفحه */
 const messages = document.getElementById("messages");
 const input = document.getElementById("input");
 const status = document.getElementById("status");
 const sendButton = document.getElementById("send");
+const micButton = document.getElementById("mic");
+const stopButton = document.getElementById("stop");
 
+/* وضعیت گفتگو */
 let history = [];
 let busy = false;
 let recognition = null;
 
-function addMsg(role,text){
- const welcome = messages.querySelector(".welcome");
- welcome?.remove();
+/* نمایش پیام */
+function addMsg(role, text) {
+  const welcome = messages.querySelector(".welcome");
+  if (welcome) welcome.remove();
 
- const d = document.createElement("div");
- d.className = "msg " + role;
- d.textContent = text;
+  const d = document.createElement("div");
+  d.className = "msg " + role;
+  d.textContent = text;
 
- messages.appendChild(d);
- messages.scrollTop = messages.scrollHeight;
+  messages.appendChild(d);
+  messages.scrollTop = messages.scrollHeight;
 
- return d;
+  return d;
 }
 
-function speak(text){
- if(!("speechSynthesis" in window)) return;
+/* پخش پاسخ فارسی */
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
 
- speechSynthesis.cancel();
+  speechSynthesis.cancel();
 
- const utterance = new SpeechSynthesisUtterance(text);
- utterance.lang = "fa-IR";
- utterance.rate = 1;
- utterance.pitch = 1;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "fa-IR";
+  utterance.rate = 1;
+  utterance.pitch = 1;
 
- speechSynthesis.speak(utterance);
+  speechSynthesis.speak(utterance);
 }
 
-async function sendMessage(){
+/* ارسال پیام به سرور */
+async function sendMessage() {
+  if (busy) return;
 
- if(busy) return;
+  const text = input.value.trim();
+  if (!text) return;
 
- const text = input.value.trim();
- if(!text) return;
+  input.value = "";
 
- input.value = "";
-
- addMsg("user",text);
-
- history.push({
-  role:"user",
-  text:text
- });
-
- busy = true;
- sendButton.disabled = true;
-
- status.textContent = "● ایمان در حال فکر کردن...";
-
- try{
-
-  const conversation = history.slice(-12).map(m =>
-   (m.role === "user" ? "کاربر: " : "ایمان: ") + m.text
-  ).join("\n\n");
-
-  const response = await fetch(base + "/api/chat",{
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json"
-   },
-   body:JSON.stringify({
-    model:MODEL,
-    input:conversation
-   })
-  });
-
-  let data;
-
-  try{
-   data = await response.json();
-  }catch{
-   throw new Error("پاسخ سرور قابل خواندن نیست.");
-  }
-
-  if(!response.ok){
-   throw new Error(
-    data.error?.message ||
-    "خطای ارتباط با سرور"
-   );
-  }
-
-  const reply = data.answer || "پاسخی دریافت نشد.";
+  addMsg("user", text);
 
   history.push({
-   role:"assistant",
-   text:reply
+    role: "user",
+    text: text
   });
 
-  addMsg("ai",reply);
-  speak(reply);
+  busy = true;
+  sendButton.disabled = true;
+  status.textContent = "● ایمان در حال فکر کردن...";
 
-  status.textContent = "● آماده پاسخگویی";
+  try {
+    const conversation = history.slice(-12).map(m =>
+      (m.role === "user" ? "کاربر: " : "ایمان: ") + m.text
+    ).join("\n\n");
 
- }catch(error){
+    const response = await fetch(base + "/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        input: conversation
+      })
+    });
 
-  let message = error.message;
+    let data;
 
-  if(error instanceof TypeError){
-   message = "ارتباط با سرور برقرار نشد. اتصال اینترنت یا تنظیمات CORS را بررسی کنید.";
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("پاسخ سرور قابل خواندن نیست.");
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.error?.message ||
+        data.error ||
+        "خطای ارتباط با سرور: " + response.status
+      );
+    }
+
+    const reply = data.answer;
+
+    if (!reply || typeof reply !== "string") {
+      throw new Error("سرور پاسخ معتبری ارسال نکرد.");
+    }
+
+    history.push({
+      role: "assistant",
+      text: reply
+    });
+
+    addMsg("ai", reply);
+    speak(reply);
+
+    status.textContent = "● آماده پاسخگویی";
+
+  } catch (error) {
+    addMsg("ai", "خطا: " + error.message);
+    status.textContent = "● خطا در اتصال";
   }
 
-  addMsg("ai","خطا: " + message);
-  status.textContent = "● خطا در اتصال";
-
- }
-
- busy = false;
- sendButton.disabled = false;
+  busy = false;
+  sendButton.disabled = false;
 }
 
+/* دکمه ارسال */
 sendButton.onclick = sendMessage;
 
-input.addEventListener("keydown",e=>{
- if(e.key === "Enter" && !e.shiftKey){
-  e.preventDefault();
-  sendMessage();
- }
+/* ارسال با کلید Enter */
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
 });
 
-function clearChat(){
+/* شروع گفتگوی جدید */
+function clearChat() {
+  history = [];
 
- history = [];
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
 
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
- }
+  messages.innerHTML = `
+    <div class="welcome">
+      <h2>سلام! من ایمان هستم</h2>
+      <p>گفتگوی جدید شروع شد.</p>
+    </div>
+  `;
 
- messages.innerHTML = `
-  <div class="welcome">
-   <h2>سلام! من ایمان هستم</h2>
-   <p>گفتگوی جدید شروع شد.</p>
-  </div>
- `;
+  status.textContent = "● آماده پاسخگویی";
 }
 
-document.getElementById("mic").onclick = ()=>{
+/* تشخیص گفتار فارسی */
+micButton.onclick = () => {
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
 
- const SR = window.SpeechRecognition ||
-            window.webkitSpeechRecognition;
+  if (!SR) {
+    alert("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود.");
+    return;
+  }
 
- if(!SR){
-  alert("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود.");
-  return;
- }
+  recognition = new SR();
+  recognition.lang = "fa-IR";
+  recognition.continuous = false;
+  recognition.interimResults = false;
 
- recognition = new SR();
- recognition.lang = "fa-IR";
- recognition.continuous = false;
- recognition.interimResults = false;
+  recognition.onstart = () => {
+    status.textContent = "● در حال شنیدن صدای شما...";
+    stopButton.hidden = false;
+  };
 
- recognition.onstart = ()=>{
-  status.textContent = "● در حال شنیدن صدای شما...";
-  document.getElementById("stop").hidden = false;
- };
+  recognition.onresult = e => {
+    input.value = e.results[0][0].transcript;
+    sendMessage();
+  };
 
- recognition.onresult = e=>{
-  input.value = e.results[0][0].transcript;
-  sendMessage();
- };
+  recognition.onerror = () => {
+    status.textContent = "● خطای دریافت صدا";
+  };
 
- recognition.onerror = ()=>{
-  status.textContent = "● خطای دریافت صدا";
- };
+  recognition.onend = () => {
+    stopButton.hidden = true;
 
- recognition.onend = ()=>{
-  document.getElementById("stop").hidden = true;
- };
+    if (!busy && status.textContent.includes("شنیدن")) {
+      status.textContent = "● آماده پاسخگویی";
+    }
+  };
 
- recognition.start();
+  recognition.start();
 };
 
-function stopVoice(){
+/* قطع صدا */
+function stopVoice() {
+  if (recognition) {
+    recognition.stop();
+  }
 
- recognition?.stop();
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
 
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
- }
-
- document.getElementById("stop").hidden = true;
- status.textContent = "● آماده پاسخگویی";
+  stopButton.hidden = true;
+  status.textContent = "● آماده پاسخگویی";
 }
-
-</script>
-</body>
+</script></body>
 </html>
