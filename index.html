@@ -33,8 +33,7 @@ header{
 }
 .status{
  font-size:12px;
- color:#86efac;
- margin-top:5px
+ color:#86efac
 }
 main{
  flex:1;
@@ -133,7 +132,6 @@ button:disabled{
 </header>
 
 <main>
-
  <div class="messages" id="messages">
   <div class="welcome">
    <h2>سلام! من ایمان هستم</h2>
@@ -152,15 +150,14 @@ button:disabled{
     onclick="stopVoice()" hidden>قطع صدا</button>
   </div>
  </div>
-
 </main>
 
 <script>
 
-// آدرس اصلی سرور IMAN AI
+// آدرس واقعی سرور
 const base = "https://iman-ai1.onrender.com";
 
-// مدل
+// مدل Gemini
 const MODEL = "gemini-4-hydrogen";
 
 const messages = document.getElementById("messages");
@@ -173,7 +170,6 @@ let busy = false;
 let recognition = null;
 
 function addMsg(role,text){
-
  const welcome = messages.querySelector(".welcome");
  welcome?.remove();
 
@@ -188,7 +184,6 @@ function addMsg(role,text){
 }
 
 function speak(text){
-
  if(!("speechSynthesis" in window)) return;
 
  speechSynthesis.cancel();
@@ -229,18 +224,14 @@ async function sendMessage(){
   ).join("\n\n");
 
   const response = await fetch(base + "/api/chat",{
-
    method:"POST",
-
    headers:{
     "Content-Type":"application/json"
    },
-
    body:JSON.stringify({
     model:MODEL,
     input:conversation
    })
-
   });
 
   let data;
@@ -254,7 +245,6 @@ async function sendMessage(){
   if(!response.ok){
    throw new Error(
     data.error?.message ||
-    data.message ||
     "خطای ارتباط با سرور"
    );
   }
@@ -276,8 +266,7 @@ async function sendMessage(){
   let message = error.message;
 
   if(error instanceof TypeError){
-   message =
-    "ارتباط با سرور برقرار نشد. اتصال اینترنت، آدرس سرور یا تنظیمات CORS را بررسی کنید.";
+   message = "ارتباط با سرور برقرار نشد. اتصال اینترنت یا تنظیمات CORS را بررسی کنید.";
   }
 
   addMsg("ai","خطا: " + message);
@@ -292,12 +281,10 @@ async function sendMessage(){
 sendButton.onclick = sendMessage;
 
 input.addEventListener("keydown",e=>{
-
  if(e.key === "Enter" && !e.shiftKey){
   e.preventDefault();
   sendMessage();
  }
-
 });
 
 function clearChat(){
@@ -314,7 +301,6 @@ function clearChat(){
    <p>گفتگوی جدید شروع شد.</p>
   </div>
  `;
-
 }
 
 document.getElementById("mic").onclick = ()=>{
@@ -328,7 +314,6 @@ document.getElementById("mic").onclick = ()=>{
  }
 
  recognition = new SR();
-
  recognition.lang = "fa-IR";
  recognition.continuous = false;
  recognition.interimResults = false;
@@ -352,7 +337,6 @@ document.getElementById("mic").onclick = ()=>{
  };
 
  recognition.start();
-
 };
 
 function stopVoice(){
@@ -365,10 +349,8 @@ function stopVoice(){
 
  document.getElementById("stop").hidden = true;
  status.textContent = "● آماده پاسخگویی";
-
 }
 
 </script>
-
 </body>
 </html>
