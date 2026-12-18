@@ -9,23 +9,18 @@ const MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
 
 const SYSTEM_INSTRUCTION = `
 تو ایمان هستی؛ یک هوش مصنوعی فارسی‌زبان.
-
-شخصیت تو:
-- باهوش، دقیق و رک هستی.
-- جواب‌ها را طبیعی و روان می‌دهی.
-- از جواب‌های الکی و ساختگی پرهیز می‌کنی.
-- اگر چیزی را نمی‌دانی، صادقانه می‌گویی.
-- با کاربر دوستانه و محترمانه صحبت می‌کنی.
-- در مواقع لازم شوخ‌طبع هستی.
-- می‌توانی لحن جدی، مهربان، رسمی و پرانرژی داشته باشی.
-- همیشه زبان کاربر را در نظر می‌گیری.
-- پیش‌فرض زبان پاسخ فارسی است.
+باهوش، دقیق، رک، صادق و خوش‌برخورد باش.
+از ساختن اطلاعات غیرواقعی خودداری کن.
+اگر چیزی را نمی‌دانی، صادقانه بگو.
+پاسخ‌ها را طبیعی و روان و پیش‌فرض به زبان فارسی ارائه بده.
 `;
 
 function send(res, status, data) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*"
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
   });
 
   res.end(JSON.stringify(data));
@@ -48,10 +43,7 @@ function extractText(data) {
 
     if (typeof obj !== "object") return;
 
-    if (
-      obj.type === "text" &&
-      typeof obj.text === "string"
-    ) {
+    if (obj.type === "text" && typeof obj.text === "string") {
       texts.push(obj.text);
     }
 
@@ -69,6 +61,12 @@ function extractText(data) {
 }
 
 const server = http.createServer((req, res) => {
+  const pathname = new URL(
+    req.url,
+    "http://localhost"
+  ).pathname.replace(/\/+$/, "") || "/";
+
+  console.log("REQUEST:", req.method, pathname);
 
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
@@ -80,21 +78,27 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  if (req.method === "GET" && req.url === "/health") {
+  // وضعیت سرور
+  if (
+    req.method === "GET" &&
+    (pathname === "/health" || pathname === "/")
+  ) {
     return send(res, 200, {
       ok: true,
       service: "IMAN AI",
       model: MODEL,
-      api: "Gemini Interactions"
+      api: "Gemini Interactions",
+      status: "online"
     });
   }
 
-  if (req.method === "POST" && req.url === "/api/chat") {
+  // دریافت پیام از سایت
+  if (req.method === "POST" && pathname === "/api/chat") {
 
-    if (!API_KEY || API_KEY === "کلید_جدید_خودت") {
+    if (!API_KEY) {
       return send(res, 500, {
         error: {
-          message: "کلید Gemini تنظیم نشده است."
+          message: "کلید Gemini در تنظیمات Render تنظیم نشده است."
         }
       });
     }
@@ -103,13 +107,19 @@ const server = http.createServer((req, res) => {
     let finished = false;
 
     req.on("data", chunk => {
-      body += chunk;
+      if (finished) return;
 
-      if (body.length > 1024 * 1024 && !finished) {
+      body += chunk.toString();
+
+      if (body.length > 1024 * 1024) {
         finished = true;
+
         send(res, 413, {
-          error: { message: "درخواست بیش از حد بزرگ است." }
+          error: {
+            message: "درخواست بیش از حد بزرگ است."
+          }
         });
+
         req.destroy();
       }
     });
@@ -125,7 +135,9 @@ const server = http.createServer((req, res) => {
           !input.input.trim()
         ) {
           return send(res, 400, {
-            error: { message: "پیام خالی است." }
+            error: {
+              message: "پیام خالی است."
+            }
           });
         }
 
@@ -133,12 +145,10 @@ const server = http.createServer((req, res) => {
           "https://generativelanguage.googleapis.com/v1beta/interactions",
           {
             method: "POST",
-
             headers: {
               "Content-Type": "application/json",
               "x-goog-api-key": API_KEY
             },
-
             body: JSON.stringify({
               model: input.model || MODEL,
               input: input.input,
@@ -148,7 +158,15 @@ const server = http.createServer((req, res) => {
           }
         );
 
-        const data = await response.json();
+        const responseText = await response.text();
+
+        let data;
+
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error("پاسخ Gemini قابل خواندن نیست.");
+        }
 
         if (!response.ok) {
           return send(res, response.status, {
@@ -156,7 +174,7 @@ const server = http.createServer((req, res) => {
               message:
                 data.error?.message ||
                 "خطا در ارتباط با Gemini",
-              code: data.error?.code
+              code: data.error?.code || response.status
             }
           });
         }
@@ -171,13 +189,13 @@ const server = http.createServer((req, res) => {
         });
 
       } catch (error) {
+        console.error("CHAT ERROR:", error);
 
         return send(res, 500, {
           error: {
-            message: error.message
+            message: error.message || "خطای داخلی سرور"
           }
         });
-
       }
     });
 
@@ -185,11 +203,13 @@ const server = http.createServer((req, res) => {
   }
 
   return send(res, 404, {
-    error: { message: "Not Found" }
+    error: {
+      message: "مسیر پیدا نشد.",
+      requestedPath: pathname
+    }
   });
-
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log("IMAN AI is running on port " + PORT);
 });
