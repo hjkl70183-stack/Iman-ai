@@ -189,13 +189,11 @@ placeholder="پیامت رو اینجا بنویس..."></textarea>
 
 <script>
 
-const cfg=JSON.parse(
-localStorage.getItem("iman_settings")||
-'{"proxyUrl":"http://localhost:8080","model":"gemini-4-hydrogen"}'
-);
+const cfg = {
+  model: "gemini-4-hydrogen"
+};
 
-const base=(cfg.proxyUrl||"http://localhost:8080")
-.replace(/\/+$/,"");
+const base = "https://iman-ai1.onrender.com";
 
 const messages=document.getElementById("messages");
 const input=document.getElementById("input");
